@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POTÊNCIA — Onde Potencial Encontra Oportunidade</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --orange: #FF5C00;
+    --orange-light: #FF8C40;
+    --orange-dim: rgba(255,92,0,0.15);
+    --orange-glow: rgba(255,92,0,0.35);
+    --black: #080808;
+    --black-card: #111111;
+    --black-elevated: #1A1A1A;
+    --white: #F5F5F5;
+    --gray: #8A8A8A;
+    --gray-light: #C0C0C0;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAVIGATION ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 60px;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--orange);
+  }
+
+  /* ─── CUSTOM CURSOR ─── */
+  html, body, div, section, p, h1, h2, h3, span, canvas { cursor: none !important; }
+  a, button, [role="button"], input, label, select { cursor: none !important; }
+
+  #cursor {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    background: var(--orange);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.25s, height 0.25s, opacity 0.25s;
+  }
+
+  #cursor-ring {
+    position: fixed;
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid rgba(255,92,0,0.45);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: left 0.12s ease-out, top 0.12s ease-out, width 0.25s, height 0.25s, opacity 0.25s;
+  }
+
+  body:has(a:hover) #cursor,
+  body:has(button:hover) #cursor { width: 20px; height: 20px; }
+  body:has(a:hover) #cursor-ring,
+  body:has(button:hover) #cursor-ring { width: 52px; height: 52px; opacity: 0.6; }
+
+  /* ─── SECTION TRANSITION WIPE ─── */
+  .wipe-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--orange);
+    z-index: 500;
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  .wipe-overlay.wipe-in  { animation: wipeIn  0.45s cubic-bezier(0.77,0,0.175,1) forwards; }
+  .wipe-overlay.wipe-out { animation: wipeOut 0.45s cubic-bezier(0.77,0,0.175,1) forwards; }
+
+  @keyframes wipeIn  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes wipeOut { from { transform: scaleX(1); } to { transform: scaleX(0); transform-origin: right; } }
+
+  /* ─── SIDEBAR NAV ─── */
+  #sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: 220px;
+    background: rgba(8,8,8,0.96);
+    border-right: 1px solid rgba(255,92,0,0.12);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 32px 0;
+    transform: translateX(-100%);
+    transition: transform 0.35s cubic-bezier(0.77,0,0.175,1);
+    backdrop-filter: blur(12px);
+  }
+
+  #sidebar.open { transform: translateX(0); }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 24px;
+    cursor: none;
+    transition: background 0.2s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .sidebar-item:hover { background: rgba(255,92,0,0.06); }
+
+  .sidebar-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gray);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .sidebar-item.active .sidebar-dot {
+    background: var(--orange);
+    box-shadow: 0 0 8px var(--orange-glow);
+    transform: scale(1.4);
+  }
+
+  .sidebar-label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+    transition: color 0.3s;
+  }
+
+  .sidebar-item.active .sidebar-label { color: var(--orange); }
+  .sidebar-item:hover .sidebar-label   { color: var(--gray-light); }
+
+  /* ─── SIDEBAR TOGGLE ─── */
+  #nav-toggle {
+    position: fixed;
+    left: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 300;
+    background: rgba(8,8,8,0.7);
+    border: 1px solid rgba(255,92,0,0.3);
+    width: 36px;
+    height: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: none;
+    transition: border-color 0.3s, background 0.3s;
+    backdrop-filter: blur(8px);
+  }
+
+  #nav-toggle:hover { border-color: var(--orange); background: rgba(255,92,0,0.1); }
+
+  .toggle-bar {
+    width: 16px;
+    height: 1.5px;
+    background: var(--orange);
+    transition: all 0.3s;
+  }
+
+  #nav-toggle.open .toggle-bar:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+  #nav-toggle.open .toggle-bar:nth-child(2) { opacity: 0; }
+  #nav-toggle.open .toggle-bar:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+  /* ─── PRESENTATION MODE ─── */
+  #present-btn {
+    position: fixed;
+    bottom: 28px;
+    left: 24px;
+    z-index: 300;
+    background: rgba(8,8,8,0.7);
+    border: 1px solid rgba(255,92,0,0.3);
+    color: var(--orange);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    cursor: none;
+    transition: all 0.3s;
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  #present-btn:hover { border-color: var(--orange); background: rgba(255,92,0,0.1); }
+
+  #present-btn svg { width: 13px; height: 13px; }
+
+  body.presenting #present-btn { border-color: var(--orange); background: var(--orange); color: var(--black); }
+
+  /* ─── PRESENTATION ARROWS ─── */
+  .present-arrow { display: none; }
+
+  #slide-dots {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 300;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+  body.presenting #slide-dots { display: flex; }
+
+  .slide-dot-btn {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255,92,0,0.25);
+    border: none;
+    cursor: none;
+    transition: all 0.25s;
+    padding: 0;
+  }
+
+  .slide-dot-btn.active {
+    background: var(--orange);
+    box-shadow: 0 0 8px rgba(255,92,0,0.5);
+    transform: scale(1.35);
+  }
+
+  .slide-dot-btn:hover { background: rgba(255,92,0,0.6); }
+
+  /* ─── SLIDE COUNTER ─── */
+  #slide-counter {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 300;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: var(--orange);
+    display: none;
+    gap: 8px;
+    align-items: center;
+  }
+
+  body.presenting #slide-counter { display: flex; }
+
+  /* ─── ROI SECTION ─── */
+  .roi-section {
+    background: var(--black-card);
+  }
+
+  .roi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    margin-top: 60px;
+    background: rgba(255,92,0,0.08);
+  }
+
+  .roi-card {
+    background: var(--black);
+    padding: 48px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .roi-card:hover { background: var(--black-elevated); }
+
+  .roi-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--orange);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+
+  .roi-card:hover::after { transform: scaleX(1); }
+
+  .roi-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    line-height: 1;
+    color: var(--orange);
+  }
+
+  .roi-label {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  .roi-source {
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    margin-top: 12px;
+    font-style: italic;
+  }
+
+  .roi-bar {
+    height: 3px;
+    background: rgba(255,92,0,0.15);
+    margin-top: 20px;
+    overflow: hidden;
+  }
+
+  .roi-fill {
+    height: 100%;
+    background: var(--orange);
+    width: 0;
+    transition: width 1.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  section:nth-child(even) { background: var(--black-card); }
+
+  .container { max-width: 1200px; width: 100%; margin: 0 auto; }
+
+  /* ─── HERO ─── */
+  #hero {
+    background: var(--black);
+    text-align: center;
+    flex-direction: column;
+  }
+
+  #particles-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(100px, 16vw, 200px);
+    line-height: 1.05;
+    padding-top: 10px;
+    letter-spacing: 6px;
+    background: linear-gradient(135deg, var(--white) 40%, var(--orange) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-title-wrap {
+    position: relative;
+    display: inline-block;
+    overflow: visible;
+  }
+
+  .hero-shine {
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      rgba(255,255,255,0.18) 50%,
+      transparent 70%
+    );
+    transform: skewX(-15deg);
+    animation: shinePass 3.5s 1.4s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  @keyframes shinePass {
+    0%   { left: -120%; opacity: 0; }
+    5%   { opacity: 1; }
+    50%  { left: 160%; opacity: 1; }
+    55%  { opacity: 0; }
+    100% { left: 160%; opacity: 0; }
+  }
+
+  .hero-subtitle {
+    font-size: clamp(16px, 2vw, 22px);
+    font-weight: 300;
+    color: var(--gray-light);
+    margin-top: 24px;
+    letter-spacing: 2px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+
+  .hero-subtitle span { color: var(--orange); font-weight: 600; }
+
+  .hero-cta {
+    margin-top: 60px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--orange);
+    color: var(--black);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 18px 40px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    text-decoration: none;
+  }
+
+  .btn-primary:hover {
+    background: var(--orange-light);
+    transform: translateY(-2px);
+    box-shadow: 0 20px 40px var(--orange-glow);
+  }
+
+  /* ─── SECTION HEADERS ─── */
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 7vw, 90px);
+    line-height: 1;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+
+  .section-title em {
+    font-style: normal;
+    color: var(--orange);
+  }
+
+  .section-body {
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--gray-light);
+    font-weight: 300;
+    max-width: 560px;
+  }
+
+  /* ─── PARADOX ─── */
+  .paradox-grid {
+    display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    gap: 0;
+    align-items: center;
+    margin-top: 60px;
+  }
+
+  .paradox-card {
+    background: var(--black-elevated);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+
+  .paradox-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--orange);
+  }
+
+  .paradox-card:hover { transform: translateY(-4px); }
+
+  .paradox-icon {
+    font-size: 36px;
+    margin-bottom: 20px;
+  }
+
+  .paradox-label {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 12px;
+  }
+
+  .paradox-text {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .paradox-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+  }
+
+  .paradox-vs {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: var(--orange);
+    line-height: 1;
+  }
+
+  .paradox-line {
+    width: 2px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--orange), transparent);
+  }
+
+  /* ─── STATS ─── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-top: 60px;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .stat-card {
+    background: var(--black-card);
+    padding: 48px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .stat-card:hover { background: var(--black-elevated); }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--orange);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+
+  .stat-card:hover::after { transform: scaleX(1); }
+
+  .stat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    line-height: 1;
+    color: var(--orange);
+    display: block;
+  }
+
+  .stat-suffix {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--orange-light);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-top: 12px;
+    display: block;
+  }
+
+  /* ─── BELIEF ─── */
+  .belief-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .belief-manifesto {
+    position: relative;
+  }
+
+  .manifesto-quote {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 1.1;
+    letter-spacing: 2px;
+  }
+
+  .manifesto-quote .highlight {
+    color: var(--orange);
+    display: block;
+  }
+
+  .belief-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .belief-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 28px 32px;
+    background: var(--black-elevated);
+    border-left: 3px solid var(--orange);
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .belief-item:hover {
+    background: rgba(255,92,0,0.08);
+    transform: translateX(8px);
+  }
+
+  .belief-icon { font-size: 28px; flex-shrink: 0; }
+
+  .belief-content h4 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .belief-content p {
+    font-size: 15px;
+    color: var(--gray-light);
+    line-height: 1.5;
+  }
+
+  /* ─── FOUR PILLARS ─── */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3px;
+    margin-top: 60px;
+    background: rgba(255,92,0,0.1);
+  }
+
+  .pillar-card {
+    background: var(--black);
+    padding: 56px 48px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.4s;
+    group: true;
+  }
+
+  .pillar-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--orange);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.77,0,0.175,1);
+    z-index: 0;
+  }
+
+  .pillar-card:hover::before { transform: scaleX(1); }
+
+  .pillar-card:hover .pillar-number,
+  .pillar-card:hover .pillar-name,
+  .pillar-card:hover .pillar-desc,
+  .pillar-card:hover .pillar-tags span {
+    color: var(--black) !important;
+    border-color: var(--black) !important;
+  }
+
+  .pillar-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 100px;
+    line-height: 1;
+    color: rgba(255,255,255,0.04);
+    position: absolute;
+    top: 20px; right: 32px;
+    transition: color 0.4s;
+    z-index: 1;
+  }
+
+  .pillar-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 2px;
+    color: var(--orange);
+    transition: color 0.4s;
+    position: relative;
+    z-index: 1;
+  }
+
+  .pillar-card:hover .pillar-name { color: var(--black); }
+
+  .pillar-sub {
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+    transition: color 0.4s;
+  }
+
+  .pillar-card:hover .pillar-sub { color: rgba(0,0,0,0.6); }
+
+  .pillar-desc {
+    font-size: 16px;
+    color: var(--gray-light);
+    line-height: 1.6;
+    margin-top: 16px;
+    position: relative;
+    z-index: 1;
+    transition: color 0.4s;
+  }
+
+  .pillar-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .pillar-tags span {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 5px 12px;
+    color: var(--gray);
+    transition: all 0.4s;
+  }
+
+  /* ─── DE&I ─── */
+  .dei-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 60px;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .dei-card {
+    background: var(--black-card);
+    padding: 40px 28px;
+    text-align: center;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dei-card:hover {
+    background: var(--orange);
+    transform: translateY(-4px);
+  }
+
+  .dei-card:hover .dei-title,
+  .dei-card:hover .dei-def { color: var(--black); }
+
+  .dei-letter {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 96px;
+    line-height: 1;
+    color: rgba(255,92,0,0.15);
+    margin-bottom: 12px;
+    transition: color 0.3s;
+  }
+
+  .dei-card:hover .dei-letter { color: rgba(0,0,0,0.1); }
+
+  .dei-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 8px;
+    transition: color 0.3s;
+  }
+
+  .dei-def {
+    font-size: 15px;
+    color: var(--gray-light);
+    line-height: 1.5;
+    transition: color 0.3s;
+  }
+
+  /* ─── GROUPS ─── */
+  .groups-section { text-align: center; }
+
+  .groups-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 48px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .group-tag {
+    padding: 12px 24px;
+    border: 1px solid rgba(255,92,0,0.3);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    color: var(--gray-light);
+    cursor: default;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .group-tag::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--orange);
+    transform: translateY(100%);
+    transition: transform 0.3s;
+    z-index: 0;
+  }
+
+  .group-tag:hover::before { transform: translateY(0); }
+
+  .group-tag span {
+    position: relative;
+    z-index: 1;
+  }
+
+  .group-tag:hover span { color: var(--black); font-weight: 700; }
+
+  /* ─── METHODOLOGY ─── */
+  .method-timeline {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin-top: 56px;
+    position: relative;
+  }
+
+  .method-timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--orange) 10%, var(--orange) 90%, transparent);
+    transform: translateX(-50%);
+  }
+
+  .method-item {
+    padding: 28px 40px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .method-item:nth-child(odd)  { text-align: right; padding-right: 56px; }
+  .method-item:nth-child(even) { text-align: left;  padding-left: 56px; }
+
+  .method-item::after {
+    content: '';
+    position: absolute;
+    top: 34px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 12px var(--orange-glow);
+  }
+
+  .method-item:nth-child(odd)::after  { right: -5px; }
+  .method-item:nth-child(even)::after { left: -5px; }
+
+  .method-item:hover .method-item-inner { background: var(--black-elevated); }
+
+  .method-item-inner {
+    background: var(--black-card);
+    border: 1px solid rgba(255,92,0,0.1);
+    padding: 20px 24px;
+    transition: background 0.3s;
+  }
+
+  .method-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--orange);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .method-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white);
+    display: block;
+    letter-spacing: 0.5px;
+  }
+
+  .method-desc {
+    font-size: 13px;
+    color: var(--gray);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  /* ─── VALUES ─── */
+  .values-hex {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    margin-top: 60px;
+    background: rgba(255,92,0,0.08);
+  }
+
+  .value-card {
+    background: var(--black);
+    padding: 48px 36px;
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .value-card:hover { background: var(--black-elevated); }
+
+  .value-icon {
+    width: 56px;
+    height: 56px;
+    background: var(--orange-dim);
+    border: 1px solid var(--orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin-bottom: 20px;
+    transition: all 0.3s;
+  }
+
+  .value-card:hover .value-icon {
+    background: var(--orange);
+  }
+
+  .value-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+
+  .value-desc {
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  /* ─── MANIFESTO ─── */
+  #manifesto {
+    text-align: center;
+    background: var(--black);
+    position: relative;
+  }
+
+  #manifesto::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--orange), transparent);
+  }
+
+  .manifesto-lines {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 4.5vw, 58px);
+    line-height: 1.2;
+    letter-spacing: 2px;
+  }
+
+  .manifesto-lines .dim { color: rgba(255,255,255,0.25); }
+  .manifesto-lines .mid { color: rgba(255,255,255,0.6); }
+  .manifesto-lines .bright { color: var(--white); }
+  .manifesto-lines .accent { color: var(--orange); }
+  .manifesto-lines .big {
+    font-size: clamp(48px, 7vw, 100px);
+    display: block;
+    margin: 8px 0;
+  }
+
+  /* ─── CTA ─── */
+  #cta-final {
+    background: var(--black);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #cta-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+
+  #cta-final .container { position: relative; z-index: 2; }
+
+  .cta-title-wrap {
+    position: relative;
+    display: inline-block;
+  }
+
+  .cta-shine {
+    position: absolute;
+    top: 0; left: -120%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      rgba(255,255,255,0.15) 50%,
+      transparent 70%
+    );
+    transform: skewX(-15deg);
+    animation: shinePass 3.8s 0.6s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  #cta-final .section-title {
+    color: var(--white);
+    background: linear-gradient(135deg, var(--white) 40%, var(--orange) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  #cta-final .section-body  { color: var(--gray-light); }
+  #cta-final .section-label { color: var(--orange); }
+
+  .btn-dark {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--black);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 18px 40px;
+    border: 2px solid rgba(0,0,0,0.3);
+    cursor: none;
+    transition: all 0.3s;
+    border-radius: 2px;
+    text-decoration: none;
+    margin-top: 40px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .btn-dark:hover {
+    background: #1a1a1a;
+    transform: translateY(-2px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+
+  /* ─── AMBIENT ANIMATIONS ─── */
+  @keyframes floatA {
+    0%,100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-24px) scale(1.04); }
+  }
+  @keyframes floatB {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(18px) rotate(6deg); }
+  }
+  @keyframes pulseRing {
+    0%   { box-shadow: 0 0 0 0 rgba(255,92,0,0.35); }
+    70%  { box-shadow: 0 0 0 14px rgba(255,92,0,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,92,0,0); }
+  }
+  @keyframes scanLine {
+    0%   { top: -2px; opacity: 0.6; }
+    100% { top: 100%; opacity: 0; }
+  }
+  @keyframes countUp {
+    from { transform: translateY(12px); opacity:0; }
+    to   { transform: translateY(0);    opacity:1; }
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stat-card:hover .stat-number { animation: pulseRing 1s ease-out; }
+
+  .pillar-card .scan-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.08), transparent);
+    animation: scanLine 3s linear infinite;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .belief-item { animation: none; }
+  .belief-item.visible-item {
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .value-card:hover .value-icon { animation: pulseRing 0.8s ease-out; }
+
+  .group-tag:hover span { letter-spacing: 1.5px; transition: letter-spacing 0.2s; }
+
+  /* floating number ambient in stats */
+  .stat-card { overflow: hidden; }
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: var(--orange);
+    z-index: 200;
+    transition: width 0.1s;
+    box-shadow: 0 0 10px var(--orange-glow);
+  }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s, transform 0.7s;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse-orange {
+    0%, 100% { box-shadow: 0 0 0 0 var(--orange-glow); }
+    50%       { box-shadow: 0 0 0 12px transparent; }
+  }
+
+  /* ─── TWO-COL LAYOUT ─── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  /* ─── DIAGONAL ACCENT ─── */
+  .diagonal-accent {
+    position: absolute;
+    top: 0; right: -100px;
+    width: 400px;
+    height: 100%;
+    background: var(--orange-dim);
+    transform: skewX(-8deg);
+    pointer-events: none;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1024px) {
+    section { padding: 80px 40px; }
+    nav { padding: 20px 40px; }
+    .two-col, .belief-layout { grid-template-columns: 1fr; gap: 40px; }
+    .paradox-grid { grid-template-columns: 1fr; gap: 24px; }
+    .paradox-divider { flex-direction: row; height: auto; padding: 12px 0; }
+    .paradox-line { width: 60px; height: 2px; }
+    .stats-grid, .dei-grid { grid-template-columns: repeat(2, 1fr); }
+    .pillars-grid, .values-hex { grid-template-columns: 1fr; }
+    #sidebar { display: none; }
+    #nav-toggle { display: none; }
+    #present-btn { display: none; }
+  }
+
+  @media (max-width: 640px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .dei-grid { grid-template-columns: 1fr; }
+    .method-timeline { grid-template-columns: 1fr; }
+    .method-timeline::before { display: none; }
+    .method-item { padding: 12px 0 12px 28px !important; text-align: left !important; }
+    .method-item::after { left: 0 !important; right: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div id="progress-bar"></div>
+
+<!-- Navigation -->
+<nav>
+</nav>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Wipe Overlay -->
+<div class="wipe-overlay" id="wipeOverlay"></div>
+
+<!-- Sidebar Toggle -->
+<button id="nav-toggle" aria-label="Menu de navegação">
+  <div class="toggle-bar"></div>
+  <div class="toggle-bar"></div>
+  <div class="toggle-bar"></div>
+</button>
+
+<!-- Sidebar Nav -->
+<nav id="sidebar" aria-label="Navegação por seção"></nav>
+
+<!-- Presentation Controls -->
+<div id="slide-dots"></div>
+<button id="present-btn" aria-label="Modo apresentação">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="20" height="13" rx="1"/><path d="M8 21h8M12 16v5"/></svg>
+  Apresentar
+</button>
+
+<!-- Canvas for particles -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- ─── SECTION 1: HERO ─── -->
+<section id="hero" data-section="0">
+  <div class="orb" style="width:400px;height:400px;background:radial-gradient(circle,rgba(255,92,0,0.07) 0%,transparent 70%);top:-100px;left:-100px;animation:floatA 8s ease-in-out infinite;"></div>
+  <div class="orb" style="width:300px;height:300px;background:radial-gradient(circle,rgba(255,92,0,0.05) 0%,transparent 70%);bottom:-50px;right:-50px;animation:floatB 10s ease-in-out infinite;"></div>
+  <div style="position:relative; z-index:2; text-align:center;">
+    <p class="hero-eyebrow">Consultoria em Talentos, Cultura & DE&I</p>
+    <div class="hero-title-wrap">
+      <h1 class="hero-title">POTÊNCIA</h1>
+      <div class="hero-shine"></div>
+    </div>
+    <p class="hero-subtitle">Onde <span>potencial</span> encontra <span>oportunidade</span></p>
+    <div class="hero-cta">
+      <a href="#" onclick="event.preventDefault(); document.getElementById('paradox').scrollIntoView({behavior:'smooth'})" class="btn-primary">
+        Conhecer Nossa Proposta
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 2: PARADOX ─── -->
+<section id="paradox" data-section="1">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-label">O Diagnóstico</span>
+      <h2 class="section-title">O Mercado Enfrenta<br>um <em>Paradoxo</em></h2>
+    </div>
+    <div class="paradox-grid reveal reveal-delay-2">
+      <div class="paradox-card">
+        <div class="paradox-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></div>
+        <div class="paradox-label">O Lado Empresarial</div>
+        <div class="paradox-text">Empresas relatam dificuldade crescente para atrair e fidelizar talentos qualificados</div>
+      </div>
+      <div class="paradox-divider">
+        <div class="paradox-line"></div>
+        <div class="paradox-vs">VS</div>
+        <div class="paradox-line"></div>
+      </div>
+      <div class="paradox-card">
+        <div class="paradox-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="17" cy="7" r="3"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/></svg></div>
+        <div class="paradox-label">O Lado dos Talentos</div>
+        <div class="paradox-text">Milhões de profissionais qualificados permanecem fora do radar dos processos tradicionais</div>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-3" style="margin-top:60px; padding:40px 48px; background:var(--black-elevated); border-left:4px solid var(--orange);">
+      <p style="font-family:'Bebas Neue',sans-serif; font-size:36px; letter-spacing:2px; line-height:1.2;">O desafio já não é apenas <span style="color:var(--orange)">encontrar talentos</span>.<br>É <span style="color:var(--orange)">acessá-los</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 3: IMPACTO ─── -->
+<section id="impacto" data-section="2">
+  <div class="container">
+    <div class="two-col">
+      <div>
+        <div class="reveal">
+          <span class="section-label">Por que importa</span>
+          <h2 class="section-title">Diversidade é<br><em>Estratégia</em><br>de Negócio</h2>
+        </div>
+        <p class="section-body reveal reveal-delay-2">
+          Equipes diversas tomam decisões mais qualificadas, produzem soluções mais inovadoras e compreendem melhor diferentes públicos.<br><br>
+          <strong style="color:var(--white)">Não se trata apenas de representatividade. Trata-se de performance.</strong>
+        </p>
+      </div>
+      <div>
+        <div class="stats-grid" style="grid-template-columns: 1fr 1fr;" >
+          <div class="stat-card reveal reveal-delay-1" data-bg="35">
+            <span class="stat-number" data-target="35">0</span><span class="stat-suffix">%</span>
+            <span class="stat-label">Maior probabilidade de superar concorrentes (McKinsey)</span>
+          </div>
+          <div class="stat-card reveal reveal-delay-2" data-bg="87">
+            <span class="stat-number" data-target="87">0</span><span class="stat-suffix">%</span>
+            <span class="stat-label">Melhor tomada de decisão em equipes diversas</span>
+          </div>
+          <div class="stat-card reveal reveal-delay-3" data-bg="19">
+            <span class="stat-number" data-target="19">0</span><span class="stat-suffix">%</span>
+            <span class="stat-label">Maior receita com equipes de gênero diversas</span>
+          </div>
+          <div class="stat-card reveal reveal-delay-4" data-bg="2">
+            <span class="stat-number" data-target="2">0</span><span class="stat-suffix">x</span>
+            <span class="stat-label">Mais inovação em culturas inclusivas</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 4: QUEM SOMOS ─── -->
+<section id="quem-somos" data-section="3">
+  <div class="container">
+    <div class="two-col">
+      <div>
+        <div class="reveal">
+          <span class="section-label">Nossa Identidade</span>
+          <h2 class="section-title">Quem<br><em>Somos</em></h2>
+        </div>
+        <p class="section-body reveal reveal-delay-1">
+          A Potência é uma consultoria especializada em talentos, cultura, desenvolvimento e inclusão.
+        </p>
+        <div style="margin-top:40px; display:flex; flex-direction:column; gap:16px;">
+          <div class="reveal reveal-delay-2" style="padding:20px 24px; background:var(--black-elevated); border-left:3px solid var(--orange); display:flex; align-items:center; gap:16px;">
+            <span style="font-size:22px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></span>
+            <div>
+              <div style="font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--orange); margin-bottom:4px">Propósito</div>
+              <div style="font-size:15px; font-weight:500">Democratizar o acesso às oportunidades e impulsionar talentos que transformam negócios.</div>
+            </div>
+          </div>
+          <div class="reveal reveal-delay-3" style="padding:20px 24px; background:var(--black-elevated); border-left:3px solid var(--orange-light); display:flex; align-items:center; gap:16px;">
+            <span style="font-size:22px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M12 2v20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg></span>
+            <div>
+              <div style="font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--orange-light); margin-bottom:4px">Visão</div>
+              <div style="font-size:15px; font-weight:500">Ser referência onde potencial, desenvolvimento e pertencimento caminham juntos.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="belief-list reveal reveal-delay-2">
+        <div class="belief-item">
+          <span class="belief-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21h6M12 3a6 6 0 0 1 6 6c0 2.5-1.5 4.5-3 6H9c-1.5-1.5-3-3.5-3-6a6 6 0 0 1 6-6z"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg></span>
+          <div class="belief-content">
+            <h4>Nossa Crença</h4>
+            <p>Talento está distribuído em todos os lugares. Mas as oportunidades não.</p>
+          </div>
+        </div>
+        <div class="belief-item">
+          <span class="belief-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+          <div class="belief-content">
+            <h4>Nossa Tese</h4>
+            <p>Empresas crescem quando ampliam o acesso a diferentes perspectivas, experiências e trajetórias.</p>
+          </div>
+        </div>
+        <div class="belief-item">
+          <span class="belief-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6-6 6 6"/><path d="M12 3v14"/><path d="M3 21c0-3 3-5 9-5s9 2 9 5"/></svg></span>
+          <div class="belief-content">
+            <h4>Nossa Entrega</h4>
+            <p>Inclusão, desenvolvimento e pertencimento são fatores essenciais para transformar potencial em resultado.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 5: QUATRO FRENTES ─── -->
+<section id="frentes" data-section="4">
+  <div class="container">
+    <div class="reveal" style="text-align:center; margin-bottom:0;">
+      <span class="section-label">Nossa Atuação</span>
+      <h2 class="section-title">Quatro Frentes.<br><em>Um Propósito.</em></h2>
+    </div>
+    <div class="pillars-grid">
+      <div class="pillar-card reveal reveal-delay-1"><div class="scan-line"></div>
+        <div class="pillar-number">01</div>
+        <div class="pillar-sub">Atração & Seleção</div>
+        <div class="pillar-name">TALENTOS</div>
+        <div class="pillar-desc">Conectamos empresas aos talentos certos, além dos canais tradicionais.</div>
+        <div class="pillar-tags">
+          <span>Recrutamento</span>
+          <span>Hunting</span>
+          <span>Programas Afirmativos</span>
+          <span>Liderança</span>
+        </div>
+      </div>
+      <div class="pillar-card reveal reveal-delay-2"><div class="scan-line"></div>
+        <div class="pillar-number">02</div>
+        <div class="pillar-sub">Estratégia & Transformação</div>
+        <div class="pillar-name">INCLUSÃO</div>
+        <div class="pillar-desc">Transformamos intenção em estratégia DE&I com indicadores e impacto real.</div>
+        <div class="pillar-tags">
+          <span>Diagnóstico</span>
+          <span>Estratégia</span>
+          <span>Grupos de Afinidade</span>
+          <span>Indicadores</span>
+        </div>
+      </div>
+      <div class="pillar-card reveal reveal-delay-3"><div class="scan-line"></div>
+        <div class="pillar-number">03</div>
+        <div class="pillar-sub">Fortalecimento Organizacional</div>
+        <div class="pillar-name">CULTURA</div>
+        <div class="pillar-desc">Construímos ambientes onde pessoas prosperam e organizações evoluem.</div>
+        <div class="pillar-tags">
+          <span>Cultura</span>
+          <span>Segurança Psicológica</span>
+          <span>Marca Empregadora</span>
+          <span>Performance</span>
+        </div>
+      </div>
+      <div class="pillar-card reveal reveal-delay-4"><div class="scan-line"></div>
+        <div class="pillar-number">04</div>
+        <div class="pillar-sub">Desenvolvimento Contínuo</div>
+        <div class="pillar-name">APRENDIZAGEM</div>
+        <div class="pillar-desc">Desenvolvemos pessoas, lideranças e equipes com experiências conectadas ao mundo do trabalho.</div>
+        <div class="pillar-tags">
+          <span>Letramentos</span>
+          <span>Liderança</span>
+          <span>IA para RH</span>
+          <span>Palestras</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 6: DE&I ─── -->
+<section id="dei" data-section="5">
+  <div class="container" style="text-align:center;">
+    <div class="reveal">
+      <span class="section-label">Potência Inclusão</span>
+      <h2 class="section-title">Nossa Visão<br>sobre <em>DE&I</em></h2>
+      <p class="section-body" style="margin: 0 auto 0; max-width:600px;">
+        DE&I não é uma iniciativa isolada. É a base de organizações que crescem de forma sustentável e inovadora.
+      </p>
+    </div>
+    <div class="dei-grid reveal reveal-delay-2">
+      <div class="dei-card">
+        <div class="dei-letter">D</div>
+        <div class="dei-title">Diversidade</div>
+        <div class="dei-def">Quem está na sala</div>
+      </div>
+      <div class="dei-card">
+        <div class="dei-letter">E</div>
+        <div class="dei-title">Equidade</div>
+        <div class="dei-def">Quem tem acesso às oportunidades</div>
+      </div>
+      <div class="dei-card">
+        <div class="dei-letter">I</div>
+        <div class="dei-title">Inclusão</div>
+        <div class="dei-def">Quem é ouvido e valorizado</div>
+      </div>
+    </div>
+
+    <!-- P = D+E+I equation -->
+    <div class="reveal reveal-delay-3" style="margin-top:3px; background:var(--black-elevated); border-top:2px solid var(--orange); padding:40px 48px; display:flex; align-items:center; justify-content:center; gap:40px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:center;">
+        <div style="text-align:center;">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:48px; color:rgba(255,92,0,0.5); line-height:1;">D</div>
+          <div style="font-size:10px; letter-spacing:2px; color:var(--gray); text-transform:uppercase;">Diversidade</div>
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--gray)">+</div>
+        <div style="text-align:center;">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:48px; color:rgba(255,92,0,0.65); line-height:1;">E</div>
+          <div style="font-size:10px; letter-spacing:2px; color:var(--gray); text-transform:uppercase;">Equidade</div>
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--gray)">+</div>
+        <div style="text-align:center;">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:48px; color:rgba(255,92,0,0.8); line-height:1;">I</div>
+          <div style="font-size:10px; letter-spacing:2px; color:var(--gray); text-transform:uppercase;">Inclusão</div>
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--orange)">=</div>
+        <div style="text-align:center;">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:72px; color:var(--orange); line-height:1; text-shadow:0 0 40px rgba(255,92,0,0.4);">P</div>
+          <div style="font-size:10px; letter-spacing:2px; color:var(--orange); text-transform:uppercase;">Pertencimento</div>
+        </div>
+      </div>
+      <div style="max-width:300px; font-size:14px; color:var(--gray-light); line-height:1.7; border-left:2px solid rgba(255,92,0,0.3); padding-left:24px;">
+        Pertencimento não é um pilar isolado — é o <strong style="color:var(--white)">resultado</strong> de quando D, E e I são vividos na prática. Quando alguém deseja permanecer e crescer.
+      </div>
+    </div>
+
+    <!-- Groups -->
+    <div style="margin-top:64px;" class="reveal reveal-delay-3">
+      <p style="font-size:12px; letter-spacing:4px; text-transform:uppercase; color:var(--orange); margin-bottom:32px;">Grupos que apoiamos</p>
+      <div class="groups-cloud">
+        <div class="group-tag"><span>Mulheres</span></div>
+        <div class="group-tag"><span>Pessoas Negras</span></div>
+        <div class="group-tag"><span>LGBTQIAPN+</span></div>
+        <div class="group-tag"><span>Pessoas com Deficiência</span></div>
+        <div class="group-tag"><span>Pessoas 50+</span></div>
+        <div class="group-tag"><span>Refugiadas e Migrantes</span></div>
+        <div class="group-tag"><span>Neurodivergentes</span></div>
+        <div class="group-tag"><span>Diversidade Socioeconômica</span></div>
+      </div>
+      <p style="font-size:13px; color:var(--gray); margin-top:28px; font-style:italic;">Reconhecemos que muitas pessoas vivenciam múltiplas dimensões da diversidade ao mesmo tempo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 7: METODOLOGIA ─── -->
+<section id="metodologia" data-section="6">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-label">Como trabalhamos</span>
+      <h2 class="section-title">Nossa<br><em>Metodologia</em></h2>
+    </div>
+    <div class="method-timeline reveal reveal-delay-2">
+      <div class="method-item">
+        <div class="method-item-inner">
+          <span class="method-num">ETAPA 01</span>
+          <span class="method-label">Entendimento da Necessidade</span>
+          <span class="method-desc">Imersão no negócio, cultura e desafios de pessoas</span>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-item-inner">
+          <span class="method-num">ETAPA 02</span>
+          <span class="method-label">Mapeamento do Perfil</span>
+          <span class="method-desc">Definição de competências, valores e fit cultural</span>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-item-inner">
+          <span class="method-num">ETAPA 03</span>
+          <span class="method-label">Busca Ativa & Atração</span>
+          <span class="method-desc">Hunting além dos canais tradicionais, com olhar para diversidade</span>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-item-inner">
+          <span class="method-num">ETAPA 04</span>
+          <span class="method-label">Avaliação por Competências</span>
+          <span class="method-desc">Entrevistas estruturadas, testes e análise de potencial</span>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-item-inner">
+          <span class="method-num">ETAPA 05</span>
+          <span class="method-label">Shortlist Qualificada</span>
+          <span class="method-desc">Apresentação dos melhores perfis com análise comparativa</span>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-item-inner">
+          <span class="method-num">ETAPA 06</span>
+          <span class="method-label">Contratação</span>
+          <span class="method-desc">Suporte em oferta, negociação e onboarding inicial</span>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-item-inner">
+          <span class="method-num">ETAPA 07</span>
+          <span class="method-label">Acompanhamento Pós-contratação</span>
+          <span class="method-desc">Check-ins nos primeiros 90 dias para garantir integração</span>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-item-inner">
+          <span class="method-num">ETAPA 08</span>
+          <span class="method-label">Mensuração de Resultados</span>
+          <span class="method-desc">Indicadores de diversidade, tempo, qualidade e fidelização</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:64px;">
+      <div class="reveal reveal-delay-2">
+        <p style="font-size:12px; letter-spacing:4px; text-transform:uppercase; color:var(--orange); margin-bottom:32px; text-align:center;">Indicadores que acompanhamos</p>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:2px; background:rgba(255,255,255,0.04);" class="reveal reveal-delay-3">
+        <div style="background:var(--black-card); padding:24px 28px; display:flex; align-items:center; gap:14px;">
+          <span style="color:var(--orange); font-size:20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="9.5" y="7" width="4" height="14"/><rect x="16" y="3" width="4" height="18"/></svg></span>
+          <span style="font-size:14px; color:var(--gray-light)">Diversidade dos pipelines</span>
+        </div>
+        <div style="background:var(--black-card); padding:24px 28px; display:flex; align-items:center; gap:14px;">
+          <span style="color:var(--orange); font-size:20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 3M9 2h6M12 2v3"/></svg></span>
+          <span style="font-size:14px; color:var(--gray-light)">Tempo de contratação</span>
+        </div>
+        <div style="background:var(--black-card); padding:24px 28px; display:flex; align-items:center; gap:14px;">
+          <span style="color:var(--orange); font-size:20px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></span>
+          <span style="font-size:14px; color:var(--gray-light)">Taxa de contratação</span>
+        </div>
+        <div style="background:var(--black-card); padding:24px 28px; display:flex; align-items:center; gap:14px;">
+          <span style="color:var(--orange); font-size:20px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6-6 6 6"/><path d="M12 3v14"/><path d="M3 21c0-3 3-5 9-5s9 2 9 5"/></svg></span>
+          <span style="font-size:14px; color:var(--gray-light)">Fidelização de talentos</span>
+        </div>
+        <div style="background:var(--black-card); padding:24px 28px; display:flex; align-items:center; gap:14px;">
+          <span style="color:var(--orange); font-size:20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+          <span style="font-size:14px; color:var(--gray-light)">Promoções internas</span>
+        </div>
+        <div style="background:var(--black-card); padding:24px 28px; display:flex; align-items:center; gap:14px;">
+          <span style="color:var(--orange); font-size:20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <span style="font-size:14px; color:var(--gray-light)">NPS de candidatos</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 8: VALORES ─── -->
+<section id="valores" data-section="7">
+  <div class="container">
+    <div class="reveal" style="text-align:center; margin-bottom:0;">
+      <span class="section-label">O que nos guia</span>
+      <h2 class="section-title">Nossos<br><em>Valores</em></h2>
+    </div>
+    <div class="values-hex">
+      <div class="value-card reveal reveal-delay-1">
+        <div class="value-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></div>
+        <div class="value-name">ACESSO</div>
+        <div class="value-desc">Criamos caminhos para ampliar oportunidades a quem o sistema tradicional esqueceu.</div>
+      </div>
+      <div class="value-card reveal reveal-delay-2">
+        <div class="value-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 9 18 21 6 21 2 9"/><polyline points="2 9 12 14 22 9"/><line x1="12" y1="14" x2="12" y2="21"/></svg></div>
+        <div class="value-name">POTENCIAL</div>
+        <div class="value-desc">Acreditamos genuinamente na capacidade das pessoas, independente de origem.</div>
+      </div>
+      <div class="value-card reveal reveal-delay-3">
+        <div class="value-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div class="value-name">INCLUSÃO</div>
+        <div class="value-desc">Valorizamos diferentes experiências, perspectivas e trajetórias como fonte de inovação.</div>
+      </div>
+      <div class="value-card reveal reveal-delay-1">
+        <div class="value-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <div class="value-name">DESENVOLVIMENTO</div>
+        <div class="value-desc">Aprender é crescer. Investimos no crescimento contínuo de pessoas e organizações.</div>
+      </div>
+      <div class="value-card reveal reveal-delay-2">
+        <div class="value-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <div class="value-name">IMPACTO</div>
+        <div class="value-desc">Geramos resultados concretos e mensuráveis para pessoas e negócios.</div>
+      </div>
+      <div class="value-card reveal reveal-delay-3">
+        <div class="value-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 17c.83 0 1.6-.4 2.1-1l.5-.5a4 4 0 0 0 .4-5c-1-1.3-2.5-2-4-2.5 0 0 .5 2-1 3.5A5 5 0 0 1 6 17c0-3 2-5.5 5-7-1.5 0-3.5 1-4.5 3.5A7 7 0 0 0 5 19a7 7 0 0 0 14 0c0-4-3-7-6-8.5.5 2-.5 3.5-1.5 4.5-.3.3-.7.5-1 .5z"/></svg></div>
+        <div class="value-name">CORAGEM</div>
+        <div class="value-desc">Desafiamos modelos tradicionais para construir futuros mais inclusivos e inovadores.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 9: PARA QUEM ─── -->
+<section id="para-quem" data-section="8">
+  <div class="container">
+    <div class="two-col">
+      <div>
+        <div class="reveal">
+          <span class="section-label">Nosso Ecossistema</span>
+          <h2 class="section-title">Para Quem<br><em>Existimos</em></h2>
+        </div>
+        <p class="section-body reveal reveal-delay-1">
+          Falamos a linguagem de organizações que entendem pessoas como vantagem competitiva real.
+        </p>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px; background:rgba(255,92,0,0.1);" class="reveal reveal-delay-2">
+        <div style="background:var(--black); padding:32px 28px; transition:background 0.3s; cursor:default;" onmouseenter="this.style.background='var(--black-elevated)'" onmouseleave="this.style.background='var(--black)'">
+          <div style="font-size:28px;margin-bottom:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:2px; color:var(--orange); margin-bottom:6px">STARTUPS</div>
+          <div style="font-size:13px; color:var(--gray)">Estrutura de pessoas desde o início</div>
+        </div>
+        <div style="background:var(--black); padding:32px 28px; transition:background 0.3s; cursor:default;" onmouseenter="this.style.background='var(--black-elevated)'" onmouseleave="this.style.background='var(--black)'">
+          <div style="font-size:28px;margin-bottom:12px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:2px; color:var(--orange); margin-bottom:6px">SCALE-UPS</div>
+          <div style="font-size:13px; color:var(--gray)">Crescimento com cultura forte</div>
+        </div>
+        <div style="background:var(--black); padding:32px 28px; transition:background 0.3s; cursor:default;" onmouseenter="this.style.background='var(--black-elevated)'" onmouseleave="this.style.background='var(--black)'">
+          <div style="font-size:28px;margin-bottom:12px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:2px; color:var(--orange); margin-bottom:6px">TECHS</div>
+          <div style="font-size:13px; color:var(--gray)">Fintechs, Healthtechs e mais</div>
+        </div>
+        <div style="background:var(--black); padding:32px 28px; transition:background 0.3s; cursor:default;" onmouseenter="this.style.background='var(--black-elevated)'" onmouseleave="this.style.background='var(--black)'">
+          <div style="font-size:28px;margin-bottom:12px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:2px; color:var(--orange); margin-bottom:6px">TRANSFORMAÇÃO</div>
+          <div style="font-size:13px; color:var(--gray)">Organizações em transição cultural</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION ROI: O PROBLEMA CUSTA CARO ─── -->
+<section id="roi" class="roi-section" data-section="9">
+  <div class="container">
+    <div class="reveal" style="text-align:center;">
+      <span class="section-label">O custo da inação</span>
+      <h2 class="section-title">O Problema<br><em>Custa Caro</em></h2>
+      <p class="section-body" style="margin:0 auto; max-width:600px;">
+        Ignorar talentos sub-representados e culturas de baixo pertencimento não é apenas uma questão ética. É um custo direto no resultado.
+      </p>
+    </div>
+    <div class="roi-grid reveal reveal-delay-2">
+      <div class="roi-card">
+        <div class="roi-number">R$75k</div>
+        <div class="roi-label">Custo médio de<br>uma má contratação</div>
+        <div class="roi-source">Fonte: SHRM / DHR</div>
+        <div class="roi-bar"><div class="roi-fill" data-width="85"></div></div>
+      </div>
+      <div class="roi-card">
+        <div class="roi-number">2,1x</div>
+        <div class="roi-label">Salário anual perdido<br>em turnover precoce</div>
+        <div class="roi-source">Fonte: Gallup</div>
+        <div class="roi-bar"><div class="roi-fill" data-width="70"></div></div>
+      </div>
+      <div class="roi-card">
+        <div class="roi-number">34%</div>
+        <div class="roi-label">Queda de engajamento<br>sem pertencimento</div>
+        <div class="roi-source">Fonte: Deloitte</div>
+        <div class="roi-bar"><div class="roi-fill" data-width="34"></div></div>
+      </div>
+      <div class="roi-card">
+        <div class="roi-number">87%</div>
+        <div class="roi-label">Líderes dizem que<br>retenção é prioridade crítica</div>
+        <div class="roi-source">Fonte: LinkedIn Talent</div>
+        <div class="roi-bar"><div class="roi-fill" data-width="87"></div></div>
+      </div>
+      <div class="roi-card">
+        <div class="roi-number">3x</div>
+        <div class="roi-label">Mais inovação em<br>empresas com alta inclusão</div>
+        <div class="roi-source">Fonte: Josh Bersin</div>
+        <div class="roi-bar"><div class="roi-fill" data-width="60"></div></div>
+      </div>
+      <div class="roi-card">
+        <div class="roi-number">48%</div>
+        <div class="roi-label">Decisões mais acertadas<br>em equipes diversas</div>
+        <div class="roi-source">Fonte: Cloverpop</div>
+        <div class="roi-bar"><div class="roi-fill" data-width="48"></div></div>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-3" style="margin-top:48px; padding:36px 48px; background:var(--black-elevated); border-left:4px solid var(--orange); text-align:center;">
+      <p style="font-family:'Bebas Neue',sans-serif; font-size:32px; letter-spacing:2px; line-height:1.3;">Aquilo que não é medido dificilmente <span style="color:var(--orange)">evolui</span>.<br>Aquilo que não é resolvido <span style="color:var(--orange)">custa</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 10: MANIFESTO ─── -->
+<section id="manifesto" data-section="10">
+  <div class="container" style="text-align:center; position:relative; z-index:1;">
+    <div class="reveal">
+      <span class="section-label">Manifesto Potência</span>
+    </div>
+    <div class="manifesto-lines reveal reveal-delay-1">
+      <span class="dim">Acreditamos que talento</span><br>
+      <span class="accent big">NÃO TEM CEP.</span>
+      <span class="dim">Não tem gênero.</span><br>
+      <span class="mid">Não tem idade.</span><br>
+      <span class="bright">Não tem cor.</span><br>
+      <span class="bright">Não tem origem.</span>
+    </div>
+    <div class="manifesto-lines reveal reveal-delay-2" style="margin-top:48px;">
+      <span class="mid">O talento está em</span><br>
+      <span class="accent big">TODOS OS LUGARES.</span>
+    </div>
+    <div class="manifesto-lines reveal reveal-delay-3" style="margin-top:48px; font-size:clamp(18px,2.8vw,36px);">
+      <span class="dim">Nossa missão é garantir que</span><br>
+      <span class="bright">as oportunidades também estejam.</span>
+    </div>
+    <div class="reveal reveal-delay-4" style="margin-top:60px; display:flex; gap:48px; justify-content:center; flex-wrap:wrap;">
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:56px; color:var(--orange);">PESSOAS</div>
+        <div style="font-size:13px; color:var(--gray); letter-spacing:2px">crescem</div>
+      </div>
+      <div style="display:flex; align-items:center; font-family:'Bebas Neue',sans-serif; font-size:48px; color:rgba(255,92,0,0.3);">+</div>
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:56px; color:var(--orange);">EMPRESAS</div>
+        <div style="font-size:13px; color:var(--gray); letter-spacing:2px">crescem</div>
+      </div>
+      <div style="display:flex; align-items:center; font-family:'Bebas Neue',sans-serif; font-size:48px; color:rgba(255,92,0,0.3);">+</div>
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:56px; color:var(--orange);">SOCIEDADE</div>
+        <div style="font-size:13px; color:var(--gray); letter-spacing:2px">cresce junto</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 11: CTA ─── -->
+<section id="cta-final" data-section="11">
+  <canvas id="cta-canvas"></canvas>
+  <div class="container" style="text-align:center;">
+    <div class="reveal">
+      <span class="section-label">Vamos juntos</span>
+      <div class="cta-title-wrap">
+        <h2 class="section-title">Mais Acesso.<br>Mais Talento.<br>Mais <em>Impacto.</em></h2>
+        <div class="cta-shine"></div>
+      </div>
+    </div>
+    <p class="section-body reveal reveal-delay-1" style="margin:0 auto;">
+      Apoiamos organizações na construção de ambientes onde diferentes perspectivas geram inovação, crescimento e impacto real.
+    </p>
+    <div class="reveal reveal-delay-2">
+      <a href="mailto:contato@potencia.com.br" class="btn-primary">
+        Iniciar Conversa
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </a>
+    </div>
+    <p class="reveal reveal-delay-3" style="margin-top:32px; font-size:14px; color:var(--gray); letter-spacing:1px;">potencia.com.br · contato@potencia.com.br</p>
+  </div>
+</section>
+
+<script>
+// ─── WIPE ONLY ON FIRST → SECOND ───
+let heroWipeDone = false;
+
+window.addEventListener('scroll', () => {
+  if (!heroWipeDone && window.scrollY > 80) {
+    heroWipeDone = true;
+    doWipeNav(sectionArr[1]);
+  }
+}, { passive: true });
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let mx = -100, my = -100, rx = -100, ry = -100;
+
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+(function animCursor() {
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+  rx += (mx - rx) * 0.14;
+  ry += (my - ry) * 0.14;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top  = ry + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+// ─── PARTICLES ───
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4 - 0.2;
+    this.size = Math.random() * 2 + 0.5;
+    this.alpha = Math.random() * 0.4 + 0.1;
+    this.life = 1;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.life -= 0.003;
+    if (this.life <= 0 || this.y < 0) this.reset();
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.alpha * this.life;
+    ctx.fillStyle = '#FF5C00';
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+for (let i = 0; i < 60; i++) particles.push(new Particle());
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animateParticles);
+}
+
+animateParticles();
+
+// ─── CTA CANVAS PARTICLES ───
+const ctaCanvas = document.getElementById('cta-canvas');
+const ctaCtx    = ctaCanvas.getContext('2d');
+let ctaParticles = [];
+let ctaActive = false;
+
+function resizeCtaCanvas() {
+  const sec = document.getElementById('cta-final');
+  ctaCanvas.width  = sec.offsetWidth;
+  ctaCanvas.height = sec.offsetHeight;
+}
+
+class CtaParticle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x     = Math.random() * ctaCanvas.width;
+    this.y     = ctaCanvas.height + 10;
+    this.vx    = (Math.random() - 0.5) * 0.6;
+    this.vy    = -(Math.random() * 1.2 + 0.4);
+    this.size  = Math.random() * 2.5 + 0.5;
+    this.alpha = Math.random() * 0.5 + 0.15;
+    this.life  = 1;
+    this.decay = Math.random() * 0.004 + 0.002;
+  }
+  update() {
+    this.x    += this.vx;
+    this.y    += this.vy;
+    this.life -= this.decay;
+    if (this.life <= 0) this.reset();
+  }
+  draw() {
+    ctaCtx.save();
+    ctaCtx.globalAlpha = this.alpha * this.life;
+    ctaCtx.fillStyle = '#FF5C00';
+    ctaCtx.beginPath();
+    ctaCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctaCtx.fill();
+    ctaCtx.restore();
+  }
+}
+
+for (let i = 0; i < 80; i++) {
+  const p = new CtaParticle();
+  p.y = Math.random() * ctaCanvas.height;
+  ctaParticles.push(p);
+}
+
+function animateCtaParticles() {
+  ctaCtx.clearRect(0, 0, ctaCanvas.width, ctaCanvas.height);
+  if (ctaActive) ctaParticles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animateCtaParticles);
+}
+
+resizeCtaCanvas();
+window.addEventListener('resize', resizeCtaCanvas);
+animateCtaParticles();
+
+const ctaObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { ctaActive = e.isIntersecting; });
+}, { threshold: 0.2 });
+ctaObserver.observe(document.getElementById('cta-final'));
+
+// ─── PROGRESS BAR ───
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const total = document.body.scrollHeight - window.innerHeight;
+  progressBar.style.width = (scrolled / total * 100) + '%';
+});
+
+// ─── SIDEBAR NAV ───
+const sections = document.querySelectorAll('section[data-section]');
+const sidebar  = document.getElementById('sidebar');
+const navToggle = document.getElementById('nav-toggle');
+const labels = ['Início','Paradoxo','Impacto','Quem Somos','Frentes','DE&I','Metodologia','Valores','Para Quem','ROI','Manifesto','Contato'];
+
+sections.forEach((s, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'sidebar-item';
+  btn.innerHTML = `<div class="sidebar-dot"></div><span class="sidebar-label">${labels[i] || ''}</span>`;
+  btn.addEventListener('click', () => {
+    s.scrollIntoView({ behavior: 'smooth' });
+    sidebar.classList.remove('open');
+    navToggle.classList.remove('open');
+  });
+  sidebar.appendChild(btn);
+});
+
+navToggle.addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+  navToggle.classList.toggle('open');
+});
+
+document.addEventListener('click', e => {
+  if (!sidebar.contains(e.target) && e.target !== navToggle && !navToggle.contains(e.target)) {
+    sidebar.classList.remove('open');
+    navToggle.classList.remove('open');
+  }
+});
+
+function updateActiveSidebar() {
+  const scrollMid = window.scrollY + window.innerHeight / 2;
+  sections.forEach((s, i) => {
+    const top = s.offsetTop;
+    const bot = top + s.offsetHeight;
+    const item = sidebar.children[i];
+    if (item) item.classList.toggle('active', scrollMid >= top && scrollMid < bot);
+  });
+}
+
+window.addEventListener('scroll', updateActiveSidebar);
+updateActiveSidebar();
+
+// ─── WIPE TRANSITION ───
+const wipeOverlay = document.getElementById('wipeOverlay');
+let wiping = false;
+
+function doWipeNav(targetSection) {
+  if (wiping) return;
+  wiping = true;
+  wipeOverlay.className = 'wipe-overlay wipe-in';
+  wipeOverlay.addEventListener('animationend', function onIn() {
+    wipeOverlay.removeEventListener('animationend', onIn);
+    targetSection.scrollIntoView({ behavior: 'instant' });
+    wipeOverlay.className = 'wipe-overlay wipe-out';
+    wipeOverlay.addEventListener('animationend', function onOut() {
+      wipeOverlay.removeEventListener('animationend', onOut);
+      wipeOverlay.className = 'wipe-overlay';
+      wiping = false;
+    });
+  });
+}
+
+// ─── PRESENTATION MODE ───
+const presentBtn = document.getElementById('present-btn');
+const slideDots  = document.getElementById('slide-dots');
+const sectionArr = Array.from(sections);
+let currentSlide = 0;
+
+// Build dots
+sectionArr.forEach((s, i) => {
+  const dot = document.createElement('button');
+  dot.className = 'slide-dot-btn';
+  dot.title = labels[i] || '';
+  dot.addEventListener('click', () => goSlide(i));
+  slideDots.appendChild(dot);
+});
+
+function updateSlideDots() {
+  Array.from(slideDots.children).forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+}
+
+function getCurrentSlide() {
+  const scrollMid = window.scrollY + window.innerHeight / 2;
+  let best = 0;
+  sectionArr.forEach((s, i) => { if (s.offsetTop <= scrollMid) best = i; });
+  return best;
+}
+
+window.addEventListener('scroll', () => {
+  currentSlide = getCurrentSlide();
+  updateSlideDots();
+});
+
+function goSlide(idx) {
+  idx = Math.max(0, Math.min(sectionArr.length - 1, idx));
+  sectionArr[idx].scrollIntoView({ behavior: 'smooth' });
+  currentSlide = idx;
+  updateSlideDots();
+}
+
+updateSlideDots();
+
+presentBtn.addEventListener('click', () => {
+  document.body.classList.toggle('presenting');
+  const on = document.body.classList.contains('presenting');
+  presentBtn.innerHTML = on
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg> Sair`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="20" height="13" rx="1"/><path d="M8 21h8M12 16v5"/></svg> Apresentar`;
+  if (on) document.documentElement.requestFullscreen?.();
+  else    document.exitFullscreen?.();
+});
+
+document.addEventListener('keydown', e => {
+  if (!document.body.classList.contains('presenting')) return;
+  if (e.key === 'ArrowDown'  || e.key === 'ArrowRight') goSlide(currentSlide + 1);
+  if (e.key === 'ArrowUp'    || e.key === 'ArrowLeft')  goSlide(currentSlide - 1);
+  if (e.key === 'Escape') {
+    document.body.classList.remove('presenting');
+    presentBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="20" height="13" rx="1"/><path d="M8 21h8M12 16v5"/></svg> Apresentar`;
+  }
+});
+
+// ─── SCROLL REVEAL ───
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.15 });
+
+reveals.forEach(el => observer.observe(el));
+
+// ─── COUNTER ANIMATION ───
+function animateCounter(el, target, duration = 1800) {
+  let start = null;
+  const step = (timestamp) => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.floor(eased * target);
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = target;
+  };
+  requestAnimationFrame(step);
+}
+
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const target = parseInt(e.target.dataset.target);
+      animateCounter(e.target, target);
+      counterObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+// ─── ROI BAR ANIMATION ───
+const roiBarObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.roi-fill').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+      roiBarObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.roi-grid').forEach(el => roiBarObserver.observe(el));
+
+document.querySelectorAll('[data-target]').forEach(el => counterObserver.observe(el));
+</script>
+</body>
+</html>
